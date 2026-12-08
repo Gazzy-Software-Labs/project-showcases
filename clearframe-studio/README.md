@@ -17,7 +17,7 @@ Upload a short clip. ClearFrame analyses it frame by frame and picks a restorati
 | **Video processing** | ffmpeg and OpenCV pipeline: validation, frame analysis (scene cuts, blur, noise, blockiness), restoration profiles |
 | **Measurement-driven automation** | The `auto` profile picks a profile from measurements, checks its own result, and steps down when it did more harm than good |
 | **Responsible AI** | Detects AI-origin disclosure labels and preserves them pixel for pixel, with an honest provenance report (C2PA presence, SynthID not verified) |
-| **Backend & operations** | FastAPI on a private Hugging Face Space behind a Netlify proxy, a job queue, shared daily quotas with refunds, durable state, uptime checks |
+| **Backend & operations** | FastAPI on a private Hugging Face Space (CPU processing) behind a Netlify proxy, a job queue, shared daily quotas with refunds, durable state, uptime checks |
 | **Quality** | 186/186 backend tests on the remote processor, frontend and no-video suites in CI, documented releases and audits |
 
 ## Screenshot
@@ -76,7 +76,7 @@ flowchart TD
 flowchart LR
     B["Browser"] -->|"static files and /api/*"| N["Netlify<br/>public/"]
     N -->|"proxy (netlify.toml)"| S["Private Hugging Face Space<br/>FastAPI + Gradio shell"]
-    S --> W["Single worker thread<br/>queue of up to 8 clips"]
+    S --> W["Single worker thread<br/>1 running + up to 7 waiting"]
     W --> FF["ffmpeg / OpenCV<br/>analysis + profiles"]
     S --> DB[("SQLite state, mirrored<br/>to a private persistent bucket")]
     S -.->|"research checks only"| G["ZeroGPU ProPainter<br/>CPU fallback"]
@@ -94,9 +94,9 @@ flowchart LR
 | --- | --- |
 | Access | **Owner-only by default.** The owner key is exchanged once for a `Secure`, `HttpOnly`, `SameSite=Lax` session cookie that lasts 30 days. The key is never stored in the frontend or the database. Failed sign-ins are limited to 20 per 10 minutes, but the correct key always works, so the owner cannot be locked out. |
 | Visitor mode | Off unless `CLEARFRAME_VISITORS=on`. Visitors get an automatic browser session with its own daily allowance (`CLEARFRAME_VISITOR_DAILY_LIMIT`, default 2) inside the shared daily limit. They can never see the owner's or other visitors' jobs. This stops casual over-use, not a script that keeps opening new sessions. See docs/VISITOR_ACCESS.md. |
-| Daily quota | Shared per UTC day (`CLEARFRAME_DAILY_LIMIT`; the documented deployment uses 5). Quota is charged under a lock when an upload is accepted. |
+| Daily quota | Shared per UTC day (`CLEARFRAME_DAILY_LIMIT`; code default 100, and the documented deployment uses 5). Quota is charged under a lock when an upload is accepted. |
 | Refunds | Failed jobs, and jobs that time out, are refunded, up to 5 refunds per UTC day, so a clip built to fail cannot run for free forever. If a worker finishes a job after it was timed out and refunded, the late result is discarded rather than reviving a charged success. |
-| Queue | One worker processes clips in order. Up to `CLEARFRAME_MAX_QUEUE` (default 8) clips wait in line, and the status endpoint reports each one's queue position. When the queue is full, uploads get `429` with `Retry-After`. While the worker is down, new uploads get `503` before any quota is charged. |
+| Queue | One worker processes clips in order. `CLEARFRAME_MAX_QUEUE` (default 8) caps the clips in the system, counting the one being processed, so one runs while up to seven wait, and the status endpoint reports each one's queue position. When the queue is full, uploads get `429` with `Retry-After`. While the worker is down, new uploads get `503` before any quota is charged. |
 | Timeouts | Queued clips may wait up to 1 hour. Processing time counts from when processing starts: 25 minutes, or 1 hour for `auto`, which may run up to three restores. |
 | Retention | Results expire after 24 hours and are removed by the worker's expiry loop. |
 
