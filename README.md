@@ -200,7 +200,7 @@ docs/                      install, configuration, routers, Telegram, sentinel, 
 
 <div align="center">
 
-Designed and built by **[Gazzy](https://github.com/gazzy-source)** — full-stack web, cloud functions, Python services and IoT/network tooling.<br>
+Designed and built by **[Gazzylabs](https://github.com/gazzylabs)** — full-stack web, cloud functions, Python services and IoT/network tooling.<br>
 <sub>Need a dashboard, monitoring system, automation or bot like this built? Open an issue here or reach out through my GitHub profile.</sub>
 
 </div>
