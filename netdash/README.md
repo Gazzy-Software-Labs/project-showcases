@@ -13,7 +13,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres_+_RLS-3ecf8e?logo=supabase&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-collector_+_sentinel-3776ab?logo=python&logoColor=white)
 ![Telegram](https://img.shields.io/badge/Telegram-bot_alerts-26a5e4?logo=telegram&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-185_Python_+_7_JS_suites-8b5cf6)
+![Tests](https://img.shields.io/badge/tests-349_Python_+_38_JS_files-8b5cf6)
 ![CI](https://img.shields.io/badge/CI-Linux_·_macOS_·_Windows-22d3a0)
 ![PWA](https://img.shields.io/badge/PWA-phone_·_tablet_·_TV-f59e0b)
 
@@ -167,7 +167,7 @@ flowchart TD
 ## ✅ Testing
 
 ```bash
-npm test             # 225 Python tests (diagnosis, incidents, collector, sentinel) + 8 JS suites
+npm test             # 349 Python tests (diagnosis, incidents, collector, sentinel) + 38 JS test files
                      # (identification, names, presence, reconcile, redaction, bot, web)
 bash tests/db/run.sh # schema + access rules on a real Postgres (Docker)
 npm run deploy       # runs the full test gate, builds, deploys — refuses if anything fails
